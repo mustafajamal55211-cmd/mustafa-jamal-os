@@ -1,0 +1,12 @@
+xfce4
+xfce4-goodies
+zram-tools
+network-manager-gnome
+bluez
+blueman
+firefox-esr
+arc-theme
+papirus-icon-theme
+xserver-xorg
+firmware-linux
+firmware-iwlwifi

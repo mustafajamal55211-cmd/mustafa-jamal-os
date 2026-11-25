@@ -1,0 +1,1 @@
+1. Installiere 'live-build'. 2. Führe das build.sh Skript aus, um das Image zu generieren. 3. Kopiere die resultierende .iso Datei mit Ventoy auf einen USB-Stick. 4. Boote den Laptop vom Stick und genieße die Geschwindigkeit.
