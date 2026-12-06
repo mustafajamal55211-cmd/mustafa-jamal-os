@@ -20,7 +20,7 @@ jobs:
           docker run --rm --privileged -v "$PWD:/work" -w /work debian:trixie bash -e -c '
             export DEBIAN_FRONTEND=noninteractive
             sed -i "s/Components: main/Components: main contrib non-free non-free-firmware/g" /etc/apt/sources.list.d/debian.sources
-            apt-get update && apt-get install -y live-build squashfs-tools xorriso isolinux syslinux-common dosfstools mtools python3-pil
+            apt-get update && apt-get install -y live-build squashfs-tools xorriso isolinux syslinux-common dosfstools mtools python3-pil fonts-dejavu-core
             rm -rf config auto .build binary chroot cache
             BP=""; [ "trixie" = "trixie" ] && BP="--backports true"
             lb config --distribution trixie $BP --architectures amd64 --linux-flavours amd64 --binary-images iso-hybrid --archive-areas "main contrib non-free non-free-firmware" --bootappend-live "boot=live components username=mustafa user-fullname=mustafa hostname=mustafa-pc locales=de_DE.UTF-8 keyboard-layouts=de console=ttyS0 console=tty0 quiet splash"

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import json, os, re, shutil
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+import random
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 cfg = json.load(open("theme/config.json", encoding="utf-8"))
 def clean_txt(v, fb):
@@ -72,8 +73,17 @@ wp = Image.new("RGBA", (W, H)); wd = ImageDraw.Draw(wp)
 for y in range(H):
     t = y / float(H)
     wd.line([(0, y), (W, y)], fill=tuple(int(BG1[i]*(1-t)+BG2[i]*t) for i in range(3))+(255,))
-for ro in range(420, 40, -25):
-    wd.ellipse((W//2-ro, int(H*0.36)-ro, W//2+ro, int(H*0.36)+ro), fill=ACC+(int(45*(1-ro/420.0)),))
+glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+gd = ImageDraw.Draw(glow)
+gd.ellipse((W//2-320, int(H*0.30)-320, W//2+320, int(H*0.30)+320), fill=ACC+(135,))
+gd.ellipse((W//2-180, int(H*0.30)-180, W//2+180, int(H*0.30)+180), fill=(255, 255, 255, 85))
+glow = glow.filter(ImageFilter.GaussianBlur(110))
+wp = Image.alpha_composite(wp, glow)
+wd = ImageDraw.Draw(wp)
+rng = random.Random(7)
+for _ in range(95):
+    sx, sy, sr = rng.randint(0, W), rng.randint(0, H), rng.randint(1, 3)
+    wd.ellipse((sx-sr, sy-sr, sx+sr, sy+sr), fill=(255, 255, 255, rng.randint(80, 210)))
 wp.paste(l256, (W//2 - 128, int(H*0.18)), l256)
 try:
     fb = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 64)
@@ -98,9 +108,9 @@ if os.path.isdir("/usr/share/live/build/bootloaders"):
             if os.path.islink(sp): os.unlink(sp)
             mk_boot(sz[0], sz[1], sp)
     tt = "config/bootloaders/grub-pc/live-theme/theme.txt"
-    if os.path.exists(tt): open(tt, "w").write(open(tt).read().replace("Live Boot Menu with GRUB", SYS_NAME))
+    if os.path.exists(tt): txt = open(tt).read(); open(tt, "w").write(txt.replace("Live Boot Menu with GRUB", SYS_NAME))
     mc = "config/bootloaders/syslinux_common/menu.cfg"
-    if os.path.exists(mc): open(mc, "w").write(open(mc).read().replace("menu title Boot menu", f"menu title {SYS_NAME}"))
+    if os.path.exists(mc): txt = open(mc).read(); open(mc, "w").write(txt.replace("menu title Boot menu", f"menu title {SYS_NAME}"))
 
 for fn in ["custom-widgets.py", "custom-waydroid.py"]:
     shutil.copy(f"theme/{fn}", f"{CHROOT}/usr/local/bin/{fn}"); os.chmod(f"{CHROOT}/usr/local/bin/{fn}", 0o755)
@@ -123,7 +133,7 @@ for fn, nm, ic, ex in desk_list:
     open(f"{CHROOT}/etc/skel/Schreibtisch/{fn}", "w").write(c); os.chmod(f"{CHROOT}/etc/skel/Schreibtisch/{fn}", 0o755)
     open(f"{CHROOT}/usr/share/applications/{fn}", "w").write(c)
 
-open(f"{CHROOT}/etc/skel/.config/gtk-3.0/gtk.css", "w").write(f".xfce4-panel, .xfce4-panel .background, .xfce4-panel.background {{ background-color: {P_BG}; background-image: none; border: 1.5px solid {ACC_HEX}; border-radius: 14px; color: #f8fafc; }}\n.xfce4-panel.background button {{ background-color: transparent; background-image: none; border-color: transparent; box-shadow: none; color: #f8fafc; }}\n")
+open(f"{CHROOT}/etc/skel/.config/gtk-3.0/gtk.css", "w").write(f".xfce4-panel, .xfce4-panel .background, .xfce4-panel.background {{ background-color: {P_BG}; background-image: none; border: 1.5px solid {ACC_HEX}; border-radius: 14px; color: #f8fafc; }}\n.xfce4-panel.background button, .xfce4-panel.background frame, .xfce4-panel.background box, .xfce4-panel.background widget {{ background-color: transparent; background-image: none; border: none; box-shadow: none; outline: none; color: #f8fafc; }}\n")
 open(f"{CHROOT}/etc/skel/.config/xfce4/panel/whiskermenu-1.rc", "w").write(f"button-icon=/usr/share/customos/logo-64.png\nbutton-title= {SYS_NAME}\nshow-button-title=true\nshow-button-icon=true\n")
 
 for pid, fn in [(1,"01-Firefox.desktop"), (2,"02-Waydroid.desktop"), (3,"03-Explorer.desktop")]:
